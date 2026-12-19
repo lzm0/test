@@ -29,7 +29,7 @@ jobs:
             const { sha, ref } = pr.head
             if (pr.state !== 'open' || pr.head.repo?.id !== repository.id ||
                 ref === repository.default_branch || ref === pr.base.ref) return
-            const prompt = `<!-- hoconfmt:${sha} -->\n- [ ] Apply HOCON formatting`
+            const prompt = `<!-- hoconfmt:${sha} -->\nCheck the box to commit formatting fixes to this branch.\n\n- [ ] Apply HOCON formatting\n\nThis comment may take 10–20 seconds to update.`
             if (issue) {
               if (!issue.pull_request || comment.user.login !== 'github-actions[bot]' ||
                   changes?.body?.from !== prompt ||
