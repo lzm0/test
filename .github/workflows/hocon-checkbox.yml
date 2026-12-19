@@ -38,13 +38,9 @@ jobs:
                 ...repo, username: sender.login
               })
               if (!['write', 'maintain', 'admin'].includes(data.permission)) return
-              try {
-                await github.rest.reactions.createForIssueComment({
-                  ...repo, comment_id: comment.id, content: 'eyes'
-                })
-              } catch (error) {
-                core.warning(`Could not acknowledge the checkbox: ${error.message}`)
-              }
+              await github.rest.issues.updateComment({
+                ...repo, comment_id: comment.id, body: 'Rerunning…'
+              })
             } else if (context.payload.pull_request.head.sha !== sha) return
             core.setOutput('prompt', prompt)
             core.setOutput('branch', ref)
@@ -99,7 +95,8 @@ jobs:
               await github.rest.issues.updateComment({ ...repo, comment_id: comment.id, body })
             } else if (RESULT === 'success') {
               const comments = await github.paginate(github.rest.issues.listComments, { ...repo, issue_number: number })
-              const previous = comments.find(c => c.user.login === 'github-actions[bot]' && c.body.startsWith('<!-- hoconfmt:'))
+              const previous = comments.find(c => c.user.login === 'github-actions[bot]' &&
+                (c.body.startsWith('<!-- hoconfmt:') || c.body === 'HOCON formatting complete.' || c.body === 'HOCON formatting is up to date.'))
               const body = DIRTY === 'true' ? PROMPT : 'HOCON formatting is up to date.'
               if (previous && previous.body !== body) {
                 await github.rest.issues.updateComment({ ...repo, comment_id: previous.id, body })
