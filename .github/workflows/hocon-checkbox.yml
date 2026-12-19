@@ -29,7 +29,7 @@ jobs:
             const { sha, ref } = pr.head
             if (pr.state !== 'open' || pr.head.repo?.id !== repository.id ||
                 ref === repository.default_branch || ref === pr.base.ref) return
-            const prompt = `<!-- hoconfmt:${sha} -->\nCheck the box to commit formatting fixes to this branch.\n\n- [ ] Apply HOCON formatting\n\nWait for “Rerunning…” while GitHub Actions starts up.`
+            const prompt = `<!-- hoconfmt:${sha} -->\nThe formatter will commit fixes to this branch.\n\n- [ ] Apply HOCON formatting\n\nCheck the box once. It may take a moment for “Rerunning…” to appear.`
             if (issue) {
               if (!issue.pull_request || comment.user.login !== 'github-actions[bot]' ||
                   changes?.body?.from !== prompt ||
