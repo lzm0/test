@@ -38,6 +38,13 @@ jobs:
                 ...repo, username: sender.login
               })
               if (!['write', 'maintain', 'admin'].includes(data.permission)) return
+              try {
+                await github.rest.reactions.createForIssueComment({
+                  ...repo, comment_id: comment.id, content: 'eyes'
+                })
+              } catch (error) {
+                core.warning(`Could not acknowledge the checkbox: ${error.message}`)
+              }
             } else if (context.payload.pull_request.head.sha !== sha) return
             core.setOutput('prompt', prompt)
             core.setOutput('branch', ref)
