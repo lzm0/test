@@ -31,9 +31,10 @@ jobs:
                 ref === repository.default_branch || ref === pr.base.ref) return
             const prompt = `<!-- hoconfmt:${sha} -->\nThe formatter will commit fixes to this branch.\n\n- [ ] Apply HOCON formatting\n\nCheck the box once. It may take a moment for “Rerunning…” to appear.`
             if (issue) {
+              const normalize = text => text?.replaceAll('\r\n', '\n')
               if (!issue.pull_request || comment.user.login !== 'github-actions[bot]' ||
-                  changes?.body?.from !== prompt ||
-                  comment.body.replace('[X]', '[x]') !== prompt.replace('[ ]', '[x]')) return
+                  normalize(changes?.body?.from) !== prompt ||
+                  normalize(comment.body).replace('[X]', '[x]') !== prompt.replace('[ ]', '[x]')) return
               const { data } = await github.rest.repos.getCollaboratorPermissionLevel({
                 ...repo, username: sender.login
               })
